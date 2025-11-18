@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Lotus Hyundai — Twitter Content Calendar</title>
+  <meta name="description" content="Content calendar for Lotus Hyundai Coimbatore. 30-day posts, date picker, export, and edit." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root{
+      --brand-600:#0ea5e9;
+      --brand-700:#0284c7;
+      --muted: #64748b;
+    }
+    body{font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;}
+    .glass{background:linear-gradient(180deg, rgba(255,255,255,0.75), rgba(255,255,255,0.6));backdrop-filter:blur(6px)}
+    .calendar-day {aspect-ratio: 1 / 1;}
+    .smooth-shadow{box-shadow: 0 6px 18px rgba(8,15,36,0.06);}    
+  </style>
+</head>
+<body class="bg-gradient-to-b from-slate-50 to-white min-h-screen text-slate-900">
+  <div class="max-w-6xl mx-auto p-6">
+    <header class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
+      <div class="flex items-center gap-4">
+        <div class="w-32 h-14 rounded-xl flex items-center justify-center bg-gradient-to-br from-sky-500 to-emerald-400 text-white text-lg font-bold shadow-lg">Lotus Hyundai</div>
+        <div>
+          <h1 class="text-2xl font-extrabold leading-tight">Twitter Content Calendar</h1>
+          <p class="text-sm text-slate-500 mt-1">Clean, 30-day plan, SEO & local-first captions, export & edit.</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3 mt-2 sm:mt-0">
+        <button id="exportCsv" class="px-4 py-2 bg-sky-600 text-white rounded-md shadow hover:bg-sky-700">Export CSV</button>
+        <button id="exportJson" class="px-4 py-2 border border-slate-200 rounded-md hover:bg-slate-100">Export JSON</button>
+        <button id="generateAll" class="px-4 py-2 bg-gradient-to-r from-emerald-500 to-teal-400 text-white rounded-md shadow">Generate All</button>
+      </div>
+    </header>
+
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <section class="lg:col-span-7 space-y-6">
+        <div class="glass p-5 rounded-2xl smooth-shadow">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-lg font-semibold">Date Picker</h2>
+              <p class="text-sm text-slate-500">Pick a day to view or edit posts.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="prevMonth" class="p-2 rounded-md hover:bg-slate-100" aria-label="Previous month">‹</button>
+              <div id="monthLabel" class="px-4 py-2 rounded-md bg-white border text-sm font-medium">January 2025</div>
+              <button id="nextMonth" class="p-2 rounded-md hover:bg-slate-100" aria-label="Next month">›</button>
+            </div>
+          </div>
+
+          <div id="calendarGrid" class="mt-4 grid grid-cols-7 gap-2 text-sm text-center"></div>
+
+          <div class="mt-3 text-xs text-slate-500">Tip: Blue dot = has posts. Long-press a day on mobile for quick actions. Keyboard: <kbd>n</kbd>=next month, <kbd>p</kbd>=prev, <kbd>g</kbd>=generate 30 days.</div>
+        </div>
+
+        <div id="dayEditor" class="glass p-5 rounded-2xl smooth-shadow hidden">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <h3 id="editorTitle" class="text-lg font-semibold">Day 1 — Theme</h3>
+              <p id="editorSub" class="text-sm text-slate-500 mt-1">4 core posts + optional bonus</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="saveEdits" class="px-4 py-2 bg-indigo-600 text-white rounded-md">Save</button>
+            </div>
+          </div>
+
+          <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="text-xs font-medium text-slate-600">Generated Posts</label>
+              <textarea id="postArea" class="w-full mt-2 p-3 border rounded-md h-60 text-sm" placeholder="Pick a day to generate posts"></textarea>
+            </div>
+
+            <div>
+              <label class="text-xs font-medium text-slate-600">Post Quick Actions</label>
+              <div class="mt-2 space-y-2 text-sm">
+                <button id="copyPosts" class="w-full text-left px-3 py-2 border rounded-md">Copy to Clipboard</button>
+                <button id="previewTweet" class="w-full text-left px-3 py-2 border rounded-md">Preview Random Tweet</button>
+                <button id="resetDay" class="w-full text-left px-3 py-2 border rounded-md text-red-600">Reset Day</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <aside class="lg:col-span-5 space-y-6">
+        <div class="glass p-5 rounded-2xl smooth-shadow">
+          <h3 class="text-lg font-semibold">Legend & Quick Guide</h3>
+          <ul class="mt-3 text-sm text-slate-700 space-y-2">
+            <li>• <span class="font-medium">Select</span> any date to view that day's 4 core posts.</li>
+            <li>• <span class="font-medium">Blue dot</span> under a date = posts exist (auto-generated).</li>
+            <li>• Use <span class="font-medium">Generate All</span> to create all 30 days instantly.</li>
+            <li>• Export CSV/JSON for scheduling tools or bulk edits.</li>
+          </ul>
+        </div>
+
+        <div class="glass p-5 rounded-2xl smooth-shadow">
+          <h3 class="text-lg font-semibold">High-SEO Hashtags</h3>
+          <div class="mt-3 flex flex-wrap gap-2">
+            <span class="px-3 py-1 bg-slate-100 rounded-full text-sm">#LotusHyundai</span>
+            <span class="px-3 py-1 bg-slate-100 rounded-full text-sm">#CoimbatoreCars</span>
+            <span class="px-3 py-1 bg-slate-100 rounded-full text-sm">#HyundaiIndia</span>
+            <span class="px-3 py-1 bg-slate-100 rounded-full text-sm">#MettupalayamRoad</span>
+            <span class="px-3 py-1 bg-slate-100 rounded-full text-sm">#HyundaiCoimbatore</span>
+            <span class="px-3 py-1 bg-slate-100 rounded-full text-sm">#CarTips</span>
+          </div>
+        </div>
+
+        <div class="glass p-5 rounded-2xl smooth-shadow">
+          <h3 class="text-lg font-semibold">Quick Export</h3>
+          <div class="mt-3 grid grid-cols-1 gap-2">
+            <button id="exportSelectedCsv" class="px-4 py-2 bg-sky-600 text-white rounded-md">Export Selected Day (CSV)</button>
+            <button id="exportSelectedJson" class="px-4 py-2 border rounded-md">Export Selected Day (JSON)</button>
+            <button id="copySelected" class="px-4 py-2 border rounded-md">Copy Selected Posts</button>
+          </div>
+        </div>
+
+        <div class="glass p-5 rounded-2xl smooth-shadow">
+          <h3 class="text-lg font-semibold">Accessibility & Best Practices</h3>
+          <ul class="mt-3 text-sm text-slate-700 space-y-2">
+            <li>• Keep captions &lt; 280 chars for Twitter/X.</li>
+            <li>• Use 3–5 hashtags, local-first where possible.</li>
+            <li>• Reuse a single image 3–5 times with varied captions.</li>
+            <li>• Test posts on mobile preview before scheduling.</li>
+          </ul>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="mt-8 text-center text-sm text-slate-500">Developed by Dharun Kumar (SEO & ORM Analyst - Lotus Hyundai)</footer>
+  </div>
+
+  <script>
+    const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    const dayNames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+    let now = new Date();
+    let viewMonth = now.getMonth();
+    let viewYear = now.getFullYear();
+    let generated = {};
+
+    const dayThemes = [
+      'Mileage myths + Best Hyundai for families','Service cost transparency + Best car for students','Sunday Coimbatore drive spots + Exter vs Punch','Car wash mistakes + Hyundai safety features explained','Local coffee shops + i20 feature highlight','Peak traffic spots + Venue turbo advantages','Fastag tips + Creta safety points','Parking hacks + N-Line lifestyle','Coimbatore rains + Why ABS matters','Car interior hacks + Adventure routes near CBE','Sunday polls—Which car for road trips?','Loan/EMI myths busted','Trade-in value tips + Used car cautions','Why Hyundai resale is strong','What to check during delivery','Why SUVs dominate Coimbatore market','EV future in Coimbatore + Ioniq tease','Sunday AMA session: Ask me Hyundai doubts','Tyre pressure secrets','Real mileage vs showroom mileage','Perfect car for Ukkadam crowded roads','Perfect car for Pollachi drives','Perfect car for Ooty/Kotagiri','Best car colours for Coimbatore climate','Feature that shocked you most?','Customer stories + reviews','What’s coming next month? (Teaser post)','Local events tie-in + offers','Service spotlight + staff highlight','Recap & top performing posts of the month'
+    ];
+
+    function firstDayOfMonth(m,y){ return new Date(y,m,1); }
+    function daysInMonth(m,y){ return new Date(y,m+1,0).getDate(); }
+
+    function renderCalendar(){
+      const grid = document.getElementById('calendarGrid');
+      grid.innerHTML = '';
+      dayNames.forEach(d=>{ const h = document.createElement('div'); h.className = 'text-xs font-medium text-slate-600'; h.textContent = d; grid.appendChild(h); });
+
+      const first = firstDayOfMonth(viewMonth, viewYear).getDay();
+      const total = daysInMonth(viewMonth, viewYear);
+      for(let i=0;i<first;i++){ const cell = document.createElement('div'); cell.className=''; grid.appendChild(cell); }
+
+      for(let d=1; d<=total; d++){
+        const date = new Date(viewYear, viewMonth, d);
+        const key = isoDate(date);
+        const hasPosts = generated[key] && generated[key].posts && generated[key].posts.length>0;
+        const cell = document.createElement('button');
+        cell.className = 'calendar-day p-2 rounded-xl bg-white border flex flex-col items-center justify-between';
+        cell.innerHTML = `
+          <div class='w-full flex items-start justify-between'>
+            <div class='text-sm font-medium'>${d}</div>
+            <div class='text-xs text-slate-400'>${monthNames[viewMonth].slice(0,3)}</div>
+          </div>
+          <div class='mt-2 flex items-center gap-2 w-full justify-center'>
+            ${hasPosts? '<span class="w-2 h-2 rounded-full bg-sky-500 inline-block" aria-hidden="true"></span>' : ''}
+          </div>
+        `;
+        cell.addEventListener('click', ()=> selectDate(date));
+        cell.addEventListener('contextmenu', (e)=>{ e.preventDefault(); quickActions(date); });
+        grid.appendChild(cell);
+      }
+
+      document.getElementById('monthLabel').textContent = `${monthNames[viewMonth]} ${viewYear}`;
+    }
+
+    function isoDate(d){ const y=d.getFullYear(); const m=('0'+(d.getMonth()+1)).slice(-2); const day=('0'+d.getDate()).slice(-2); return `${y}-${m}-${day}`; }
+
+    function selectDate(date){
+      const key = isoDate(date);
+      const editor = document.getElementById('dayEditor');
+      editor.classList.remove('hidden');
+      document.getElementById('editorTitle').textContent = `Day ${date.getDate()} • ${monthNames[date.getMonth()]} ${date.getFullYear()}`;
+      const theme = dayThemes[(date.getDate()-1) % dayThemes.length];
+      document.getElementById('editorSub').textContent = theme;
+
+      if (!generated[key]){
+        generated[key] = {posts: []};
+        ['Morning','Noon','Evening','Night','Bonus'].forEach((slot,idx)=>{
+          generated[key].posts.push({slot, text: generatePostTextFor(date,slot.toLowerCase())});
+        });
+      }
+
+      const text = generated[key].posts.map(p=> `(${p.slot.toUpperCase()}) ${p.text}`).join('\n\n');
+      document.getElementById('postArea').value = text;
+      highlightSelected(key);
+    }
+
+    function quickActions(date){
+      const key = isoDate(date);
+      const confirmGenerate = confirm('Quick Action: Generate sample posts for '+key+'?');
+      if (confirmGenerate){
+        if (!generated[key]){
+          generated[key]={posts:[]};
+          ['Morning','Noon','Evening','Night','Bonus'].forEach((slot)=> generated[key].posts.push({slot, text:generatePostTextFor(date,slot.toLowerCase())}));
+        }
+        alert('Generated posts for '+key);
+        renderCalendar();
+      }
+    }
+
+    function highlightSelected(key){
+      const cells = document.querySelectorAll('#calendarGrid button');
+      cells.forEach(b=> b.style.outline = 'none');
+      [...cells].forEach(b=>{
+        if (b.textContent.trim().startsWith(String(Number(key.split('-')[2])))){
+          b.style.outline = '3px solid rgba(14,165,233,0.18)';
+        }
+      });
+    }
+
+    function generatePostTextFor(date, slot){
+      const day = date.getDate();
+      const baseHashtags = '#LotusHyundai #CoimbatoreCars #HyundaiCoimbatore';
+      const loc = ['Avinashi Road','Peelamedu','Gandhipuram','Ukkadam'][day%4];
+      if (slot==='morning') return `${loc} mornings — thinking about a new Hyundai? Visit Lotus Hyundai on ${loc}. ${baseHashtags}`;
+      if (slot==='noon') return `Model spotlight: ${day%5===0? 'Creta' : day%3===0? 'Venue' : 'Exter'} — comfort, efficiency, space. Drop by Lotus Hyundai, Coimbatore. ${baseHashtags}`;
+      if (slot==='evening') return `Car tip: keep tyre pressure correct. Save fuel, stay safe. Service at Lotus Hyundai. ${baseHashtags}`;
+      if (slot==='night') return `Poll: Manual or Automatic—what fits Coimbatore roads? Reply with your pick. ${baseHashtags}`;
+      return `Bonus offer: Special tie-in for local events — reach Lotus Hyundai, Coimbatore. ${baseHashtags}`;
+    }
+
+    document.getElementById('prevMonth').addEventListener('click', ()=>{
+      viewMonth--; if (viewMonth<0){ viewMonth=11; viewYear--; }
+      renderCalendar();
+    });
+    document.getElementById('nextMonth').addEventListener('click', ()=>{
+      viewMonth++; if (viewMonth>11){ viewMonth=0; viewYear++; }
+      renderCalendar();
+    });
+
+    document.getElementById('generateAll').addEventListener('click', ()=>{
+      let d = new Date();
+      for(let i=0;i<30;i++){
+        const key = isoDate(d);
+        if (!generated[key]){
+          generated[key]={posts:[]};
+          ['Morning','Noon','Evening','Night','Bonus'].forEach(slot=> generated[key].posts.push({slot, text:generatePostTextFor(new Date(d), slot.toLowerCase())}));
+        }
+        d.setDate(d.getDate()+1);
+      }
+      alert('Generated content for next 30 days. Click any date to edit.');
+      renderCalendar();
+    });
+
+    function exportAll(){
+      const data = Object.keys(generated).sort().map(k=> ({date:k, posts:generated[k].posts}));
+      return data;
+    }
+
+    document.getElementById('exportCsv').addEventListener('click', ()=>{
+      const data = exportAll();
+      if (data.length===0){ alert('No data to export. Generate posts first.'); return; }
+      const rows = [['Date','Slot','Text']];
+      data.forEach(d=> d.posts.forEach(p=> rows.push([d.date,p.slot,`"${p.text.replace(/"/g,'""')}"`])));
+      const csv = rows.map(r=> r.join(',')).join('\n');
+      const blob = new Blob([csv],{type:'text/csv'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='lotus-calendar.csv'; a.click(); URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('exportJson').addEventListener('click', ()=>{
+      const data=exportAll(); if (data.length===0){ alert('No data to export. Generate posts first.'); return; }
+      const blob = new Blob([JSON.stringify(data,null,2)],{type:'application/json'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='lotus-calendar.json'; a.click(); URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('previewTweet').addEventListener('click', ()=>{
+      const keys = Object.keys(generated);
+      if (keys.length===0){ alert('No posts yet — generate or pick a date.'); return; }
+      const k = keys[Math.floor(Math.random()*keys.length)];
+      const p = generated[k].posts[Math.floor(Math.random()*generated[k].posts.length)];
+      alert(`${k} • ${p.slot}\n\n${p.text}`);
+    });
+
+    document.getElementById('copyPosts').addEventListener('click', ()=>{
+      const text = document.getElementById('postArea').value; navigator.clipboard.writeText(text).then(()=> alert('Copied to clipboard'));
+    });
+
+    document.getElementById('exportSelectedCsv').addEventListener('click', ()=>{
+      const title = document.getElementById('editorTitle').textContent; const keyMatch = title.match(/\d{1,2} •/);
+      if (!keyMatch){ alert('Select a date first'); return; }
+      const text = document.getElementById('postArea').value;
+      if (!text){ alert('No posts to export for this day'); return; }
+      const lines = text.split('\n\n');
+      const rows=[['Slot','Text']];
+      lines.forEach(l=>{
+        const m = l.match(/^\(([^)]+)\)\s*(.*)$/s);
+        if (m) rows.push([m[1],`"${m[2].replace(/"/g,'""')}"`]);
+      });
+      const csv = rows.map(r=> r.join(',')).join('\n'); const blob = new Blob([csv],{type:'text/csv'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='selected-day.csv'; a.click(); URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('saveEdits').addEventListener('click', ()=>{
+      const title = document.getElementById('editorTitle').textContent;
+      const dayMatch = title.match(/Day\s(\d+)/);
+      if (!dayMatch){ alert('No day selected'); return; }
+      const dayNum = Number(dayMatch[1]);
+      const month = document.getElementById('monthLabel').textContent.split(' ')[0];
+      const year = document.getElementById('monthLabel').textContent.split(' ')[1];
+      const monthIndex = monthNames.indexOf(month);
+      const date = new Date(year, monthIndex, dayNum);
+      const key = isoDate(date);
+      const text = document.getElementById('postArea').value;
+      const parts = text.split('\n\n').map(l=>{
+        const m = l.match(/^\(([^)]+)\)\s*(.*)$/s);
+        if (m) return {slot:m[1], text:m[2]};
+        return null;
+      }).filter(Boolean);
+      generated[key] = {posts: parts};
+      alert('Saved edits locally. Export to persist.');
+      renderCalendar();
+    });
+
+    document.getElementById('resetDay').addEventListener('click', ()=>{
+      const title = document.getElementById('editorTitle').textContent;
+      const dayMatch = title.match(/Day\s(\d+)/);
+      if (!dayMatch){ alert('No day selected'); return; }
+      const dayNum = Number(dayMatch[1]); const month = document.getElementById('monthLabel').textContent.split(' ')[0]; const year = document.getElementById('monthLabel').textContent.split(' ')[1]; const monthIndex = monthNames.indexOf(month); const date = new Date(year, monthIndex, dayNum); const key = isoDate(date);
+      if (confirm('Reset posts for '+key+'?')){ delete generated[key]; document.getElementById('postArea').value=''; alert('Reset'); renderCalendar(); }
+    });
+
+    renderCalendar();
+
+    document.addEventListener('keydown', (e)=>{ if (e.key==='n') { document.getElementById('nextMonth').click(); } if (e.key==='p') { document.getElementById('prevMonth').click(); } if (e.key==='g') { document.getElementById('generateAll').click(); } });
+  </script>
+</body>
+</html>
