@@ -228,7 +228,7 @@
     function generatePostTextFor(date, slot){
       const day = date.getDate();
       const baseHashtags = '#LotusHyundai #CoimbatoreCars #HyundaiCoimbatore';
-      const loc = ['Avinashi Road','Peelamedu','Gandhipuram','Ukkadam'][day%4];
+      const loc = ['Annur','Ganapathy','Saravanampatty','Saibaba Colony'][day%4];
       if (slot==='morning') return `${loc} mornings — thinking about a new Hyundai? Visit Lotus Hyundai on ${loc}. ${baseHashtags}`;
       if (slot==='noon') return `Model spotlight: ${day%5===0? 'Creta' : day%3===0? 'Venue' : 'Exter'} — comfort, efficiency, space. Drop by Lotus Hyundai, Coimbatore. ${baseHashtags}`;
       if (slot==='evening') return `Car tip: keep tyre pressure correct. Save fuel, stay safe. Service at Lotus Hyundai. ${baseHashtags}`;
